@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum PurchaseType {
+  SHAREHOLDER
+  INSTALLMENT
+}
+
+enum LeadStatus {
+  PENDING
+  CONTACTED
+  VERIFIED
+  CLOSED
+}
+
+model Vehicle {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  edition     String
+  description String   @db.Text
+  price       Int
+  deposit     Int
+  image       String
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Wallet {
+  id        String   @id @default(cuid())
+  network   String   @unique
+  address   String
+  asset     String
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id               String       @id @default(cuid())
+  firstName        String
+  lastName         String
+  email            String
+  phone            String
+  country          String
+  vehicleSlug      String
+  purchaseType     PurchaseType
+  deposit          Int
+  status           LeadStatus   @default(PENDING)
+  referrer         String?
+  source           String?
+  medium           String?
+  campaign         String?
+  countryCode      String?
+  userAgent        String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  proofUrl         String?
+  proofSubmittedAt DateTime?
+
+  @@index([createdAt])
+  @@index([email])
+  @@index([vehicleSlug])
+}
+
+model Visit {
+  id          String   @id @default(cuid())
+  path        String
+  referrer    String?
+  source      String?
+  medium      String?
+  campaign    String?
+  countryCode String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([source])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
