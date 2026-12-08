@@ -14,7 +14,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Link href="/" className="wordmark" aria-label="Aslet home">
-        ASLET
+        TESLA
       </Link>
       <nav aria-label="Main navigation">
         {navLinks.map((link) => (
