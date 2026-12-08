@@ -14,7 +14,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Link href="/" className="wordmark" aria-label="Aslet home">
-        TESLA
+        ASLET
       </Link>
       <nav aria-label="Main navigation">
         {navLinks.map((link) => (
@@ -31,10 +31,16 @@ export function SiteHeader() {
           <button type="button" aria-label="Region and language">
             <Globe2 size={27} strokeWidth={1.8} />
           </button>
-          {/* Signed-out users are sent to /sign-in by proxy.ts, then back to the dashboard */}
-          <Link href="/dashboard" aria-label="Account">
-            <CircleUserRound size={27} strokeWidth={1.8} />
-          </Link>
+          <Show when="signed-out">
+            <Link href="/sign-in" aria-label="Account">
+              <CircleUserRound size={27} strokeWidth={1.8} />
+            </Link>
+          </Show>
+          <Show when="signed-in">
+            <Link href="/dashboard" aria-label="Account">
+              <CircleUserRound size={27} strokeWidth={1.8} />
+            </Link>
+          </Show>
         </div>
         <div className="private-account-actions">
           <Show when="signed-out">
