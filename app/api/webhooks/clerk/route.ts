@@ -2,6 +2,12 @@ import { Webhook } from "svix";
 import { headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { sendWelcomeEmail } from "@/lib/email";
+import { z } from "zod";
+
+const webhookEventSchema = z.object({
+  type: z.string(),
+  data: z.record(z.string(), z.unknown()),
+});
 
 export async function POST(req: NextRequest) {
   const secret = process.env.CLERK_WEBHOOK_SECRET;
@@ -27,13 +33,14 @@ export async function POST(req: NextRequest) {
   const body = await req.text();
   const wh = new Webhook(secret);
 
-  let event: { type: string; data: Record<string, unknown> };
+  let event: z.infer<typeof webhookEventSchema>;
   try {
-    event = wh.verify(body, {
+    const verified = wh.verify(body, {
       "svix-id": svixId,
       "svix-timestamp": svixTimestamp,
       "svix-signature": svixSignature,
-    }) as typeof event;
+    });
+    event = webhookEventSchema.parse(verified);
   } catch {
     return NextResponse.json(
       { error: "Invalid webhook signature." },
