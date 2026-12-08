@@ -147,7 +147,7 @@ export function RoadsterLanding() {
 
         <div className="absolute inset-0 z-0 overflow-hidden mt-10 md:mt-0 bg-[#050608] after:absolute after:inset-0 after:z-10 after:bg-[linear-gradient(90deg,rgba(0,0,0,.84)_0%,rgba(0,0,0,.6)_27%,rgba(0,0,0,.18)_48%,transparent_72%)] after:content-[''] max-md:top-[38%] max-md:after:bg-[linear-gradient(180deg,rgba(0,0,0,.6),transparent_40%)]">
           <Image
-            className="translate-y-[30%] translate-x-0 scale-[1.8] object-cover object-[45%_center] max-md:translate-y-0 max-md:translate-x-[-35%] max-md:scale-[1.5] max-md:object-center"
+            className="translate-y-[30%] scale-[1.8] object-cover object-[45%_center] max-md:translate-y-0 max-md:scale-[1.5] max-md:object-[65%_center]"
             src="/roadster/Roadster-01-Hero-Desktop.webp"
             alt="Tesla Roadster on the road"
             fill
