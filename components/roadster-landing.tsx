@@ -128,7 +128,7 @@ export function RoadsterLanding() {
         <div className="absolute top-1/2 left-[7.9%] z-20 flex w-[43%] max-w-190 -translate-y-1/2 flex-col items-start max-md:top-[13%] max-md:left-[6%] max-md:w-[88%] max-md:max-w-none max-md:translate-y-0 max-md:items-center">
           <h1 className="sr-only">Roadster</h1>
           <Image
-            className="mb-[54px] block h-auto w-full max-w-150 object-contain max-md:mb-7 max-md:max-w-[530px]"
+            className="mt-13 md:mt-0 mb-[54px] block h-auto w-full max-w-150 object-contain max-md:mb-7 max-md:max-w-[530px]"
             src="/roadster/roadster-logo.webp"
             alt="Roadster"
             width={738}
@@ -145,7 +145,7 @@ export function RoadsterLanding() {
           </div>
         </div>
 
-        <div className="absolute inset-0 z-0 overflow-hidden bg-[#050608] after:absolute after:inset-0 after:z-10 after:bg-[linear-gradient(90deg,rgba(0,0,0,.84)_0%,rgba(0,0,0,.6)_27%,rgba(0,0,0,.18)_48%,transparent_72%)] after:content-[''] max-md:top-[38%] max-md:after:bg-[linear-gradient(180deg,rgba(0,0,0,.6),transparent_40%)]">
+        <div className="absolute inset-0 z-0 overflow-hidden mt-10 md:mt-0 bg-[#050608] after:absolute after:inset-0 after:z-10 after:bg-[linear-gradient(90deg,rgba(0,0,0,.84)_0%,rgba(0,0,0,.6)_27%,rgba(0,0,0,.18)_48%,transparent_72%)] after:content-[''] max-md:top-[38%] max-md:after:bg-[linear-gradient(180deg,rgba(0,0,0,.6),transparent_40%)]">
           <Image
             className="translate-y-[30%] translate-x-0 scale-[1.8] object-cover object-[45%_center] max-md:translate-y-0 max-md:translate-x-[-35%] max-md:scale-[1.5] max-md:object-center"
             src="/roadster/Roadster-01-Hero-Desktop.webp"
