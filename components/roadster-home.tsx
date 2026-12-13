@@ -25,7 +25,34 @@ const slides = [
   },
 ];
 
-const editions = [
+// Each edition's payment plan has its own shape, handled by the pricing
+// block further down based on `type`.
+type PaymentPlan =
+  | {
+      type: "deposit";
+      dueToday: string;
+      wireLabel: string;
+      wire: string;
+    }
+  | {
+      type: "installments";
+      deposit: string;
+      installments: { label: string; amount: string }[];
+    }
+  | {
+      type: "onetime";
+      amount: string;
+    };
+
+const editions: {
+  name: string;
+  status: string;
+  statusClass: string;
+  nameClass: string;
+  description: string;
+  slug: string;
+  paymentPlan: PaymentPlan;
+}[] = [
   {
     name: "Performance",
     status: "Reserve",
@@ -34,8 +61,12 @@ const editions = [
     description:
       "Road ready with seating for two. Includes active aero and a multi-mode suction system.",
     slug: "roadster",
-    dueToday: "$5,000",
-    wire: "$45,000",
+    paymentPlan: {
+      type: "deposit",
+      dueToday: "$15,000",
+      wireLabel: "Wire payment due within 14 days",
+      wire: "$35,000",
+    },
   },
   {
     name: "Thrust",
@@ -45,8 +76,17 @@ const editions = [
     description:
       "Race ready with seating for two. Includes Performance active aero and a multi-mode suction system, plus acceleration thrusters.",
     slug: "roadster-performance",
-    dueToday: "$10,000",
-    wire: "$90,000",
+    paymentPlan: {
+      type: "installments",
+      // Same initial deposit as Performance
+      deposit: "$50,000",
+      // The remaining $100,000 split into two installments within 1 month.
+      // Adjust amounts/labels if you want an uneven split.
+      installments: [
+        { label: "First installment · due within 15 days", amount: "$50,000" },
+        { label: "Second installment · due within 30 days", amount: "$50,000" },
+      ],
+    },
   },
   {
     name: "Rocket",
@@ -56,8 +96,10 @@ const editions = [
     description:
       "Air ready with seating for one. Includes Performance and Thrust, plus a full flight system.",
     slug: "roadster-founder",
-    dueToday: "$25,000",
-    wire: "$225,000",
+    paymentPlan: {
+      type: "onetime",
+      amount: "$150,000",
+    },
   },
 ];
 
@@ -78,6 +120,8 @@ export function RoadsterConfigurator() {
     setSlide(
       (current) => (current + direction + slides.length) % slides.length,
     );
+
+  const plan = editions[edition].paymentPlan;
 
   return (
     // keep `roadster-checkout-page`: the header/footer CSS in globals.css targets it
@@ -186,22 +230,52 @@ export function RoadsterConfigurator() {
 
           {/* Pricing */}
           <div className="mt-9 px-4">
-            <div className="flex items-baseline justify-between text-xl">
-              <span>Due Today</span>
-              <span>{editions[edition].dueToday}</span>
-            </div>
-            <p className="mt-2 text-[11px]">Refundable</p>
+            {plan.type === "deposit" && (
+              <>
+                <div className="flex items-baseline justify-between text-xl">
+                  <span>Due Today</span>
+                  <span>{plan.dueToday}</span>
+                </div>
+                <p className="mt-2 text-[11px]">Refundable</p>
 
-            <div className="mt-6 flex items-baseline justify-between">
-              <span className="text-sm">Wire payment due within 10 days</span>
-              <span className="text-[13px]">{editions[edition].wire}</span>
-            </div>
-            <p className="mt-2 text-[11px]">Refundable</p>
+                <div className="mt-6 flex items-baseline justify-between">
+                  <span className="text-sm">{plan.wireLabel}</span>
+                  <span className="text-[13px]">{plan.wire}</span>
+                </div>
+                <p className="mt-2 text-[11px]">Refundable</p>
+              </>
+            )}
+
+            {plan.type === "installments" && (
+              <>
+                <div className="flex items-baseline justify-between text-xl">
+                  <span>Due Today</span>
+                  <span>{plan.deposit}</span>
+                </div>
+                <p className="mt-2 text-[11px]">Refundable</p>
+
+                {plan.installments.map((installment) => (
+                  <div key={installment.label} className="mt-6">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-sm">{installment.label}</span>
+                      <span className="text-[13px]">{installment.amount}</span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {plan.type === "onetime" && (
+              <div className="flex items-baseline justify-between text-xl">
+                <span>Full Payment</span>
+                <span>{plan.amount}</span>
+              </div>
+            )}
 
             <p className="mt-7 text-[11px] leading-[1.8] text-[#dcdcdc]">
               Reservations are not final until payment is received, and are
-              subject to cancellation if payment is not completed within 10
-              days.
+              subject to cancellation if payment is not completed within the
+              required days.
             </p>
             <p className="mt-5 text-[11px] leading-[1.9] text-[#dcdcdc]">
               By reserving, I agree to the{" "}

@@ -6,20 +6,20 @@ import { useSearchParams } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { formatUSD, type VehicleCard } from "@/lib/vehicles";
 import { vehicleImages, DEFAULT_VEHICLE_IMAGE } from "@/lib/vehicles";
+import { CheckCircle2, Wallet as WalletIcon } from "lucide-react";
+import {
+  paymentPlans,
+  totalForPlan,
+  type PaymentPlan,
+} from "@/lib/payment-plan";
 
-type Wallet = { network: string; address: string; asset: string };
+type Wallet = {
+  network: string;
+  address: string;
+  asset: string;
+  iconUrl?: string | null;
+};
 type Result = { id: string; wallets: Wallet[] };
-
-// Real car photos shown in the summary card. Add or swap per vehicle slug.
-// const DEFAULT_IMAGE =
-//   "/roadster/1-tesla-roadster-performance-front-desktop-wide.webp";
-// const vehicleImages: Record<string, string> = {
-//   roadster: "/roadster/1-tesla-roadster-performance-front-desktop-wide.webp",
-//   "roadster-performance":
-//     "/roadster/3-tesla-roadster-performance-side-desktop-wide.webp",
-//   "roadster-founder":
-//     "/roadster/2-tesla-roadster-performance-rear-desktop-wide.webp",
-// };
 
 // Shared class tokens, so inputs and rows are edited in one place
 const inputClass =
@@ -72,7 +72,31 @@ export function CheckoutForm({ vehicles }: { vehicles: VehicleCard[] }) {
     }
   }
 
-  const deposit = selected.deposit;
+  // Prefer the edition's real payment plan; fall back to the vehicle's
+  // DB price/deposit for any slug that doesn't have a plan configured yet.
+  const plan: PaymentPlan =
+    paymentPlans[selected.slug] ??
+    ({
+      type: "deposit",
+      dueToday: selected.deposit,
+      wire: Math.max(selected.price - selected.deposit, 0),
+      wireDays: 14,
+    } satisfies PaymentPlan);
+
+  const totalPrice = totalForPlan(plan);
+  const initialDue =
+    plan.type === "deposit"
+      ? plan.dueToday
+      : plan.type === "installments"
+        ? plan.deposit
+        : plan.amount;
+
+  const allocationText =
+    plan.type === "onetime"
+      ? `Full payment of ${formatUSD(plan.amount)} due in full. No installment plan is available for this edition.`
+      : plan.type === "installments"
+        ? `Initial reservation deposit of ${formatUSD(plan.deposit)}, followed by ${plan.installments.length} installments. Remaining schedule confirmed in your purchase agreement.`
+        : `Initial reservation deposit of ${formatUSD(plan.dueToday)}. Remaining schedule confirmed in your purchase agreement.`;
 
   return (
     // keep `roadster-checkout-page`: the dark header/footer CSS targets it
@@ -95,43 +119,83 @@ export function CheckoutForm({ vehicles }: { vehicles: VehicleCard[] }) {
           </p>
 
           {result ? (
-            <div className="mt-8 border-l-2 border-[#d6aa67] bg-[#141414] p-6">
-              <h3 className="text-lg font-normal">Request received</h3>
-              <p className="mt-3 text-[13px] leading-[1.8] text-[#bbb]">
-                Your reference is{" "}
-                <strong className="text-white">
-                  {result.id.slice(-8).toUpperCase()}
-                </strong>
-                . Make the payment to the Bitcoin address below
-              </p>
-              {result.wallets.length > 0 && (
-                <p className="mt-3 text-[13px] leading-[1.8] text-[#bbb]">
-                  Configured payment networks for reference only.
-                </p>
-              )}
-              {result.wallets.map((w) => (
-                <div
-                  className="mt-3 flex items-start justify-between gap-3 bg-black p-3 text-[11px] text-[#ddd]"
-                  key={w.network}
-                >
-                  <div className="min-w-0">
-                    <strong className="text-white">
-                      {w.asset} · {w.network}
-                    </strong>
-                    <br />
-                    <span className="break-all">{w.address}</span>
-                  </div>
-                  <CopyButton text={w.address} />
+            <div className="mt-8 border border-[#262626] bg-[#0d0d0d]">
+              {/* Status header */}
+              <div className="flex items-center gap-3 border-b border-[#262626] bg-[#141414] px-6 py-5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#1a2e1d] text-[#6fcf7a]">
+                  <CheckCircle2 size={18} />
+                </span>
+                <div>
+                  <h3 className="text-base font-normal text-white">
+                    Request received
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-[#888]">
+                    Reference{" "}
+                    <span className="font-mono tracking-[0.08em] text-[#d6aa67]">
+                      {result.id.slice(-8).toUpperCase()}
+                    </span>
+                  </p>
                 </div>
-              ))}
-              {result.wallets.length === 0 && (
-                <p className="mt-3 text-[13px] leading-[1.8] text-[#bbb]">
-                  No payment networks are configured yet. The team will provide
-                  payment instructions directly.
-                </p>
-              )}
+              </div>
 
-              <ProofOfPayment leadId={result.id} />
+              <div className="px-6 py-6">
+                <p className="text-[13px] leading-[1.8] text-[#bbb]">
+                  Send your payment to the address below, then confirm it using
+                  the form underneath.
+                </p>
+
+                {result.wallets.length > 0 && (
+                  <p className="mt-5 text-[11px] tracking-[0.12em] text-[#888] uppercase">
+                    Send payment to
+                  </p>
+                )}
+
+                <div className="mt-3 flex flex-col gap-2.5">
+                  {result.wallets.map((w) => (
+                    <div
+                      key={w.network}
+                      className="flex items-center gap-3 border border-[#262626] bg-black p-3.5"
+                    >
+                      <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-[#1a1a1a] text-[10px] font-medium tracking-wide text-[#d6aa67]">
+                        {w.iconUrl ? (
+                          <Image
+                            src={w.iconUrl}
+                            alt={w.asset}
+                            width={36}
+                            height={36}
+                            className="object-cover"
+                          />
+                        ) : (
+                          w.asset.slice(0, 3)
+                        )}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] tracking-[0.1em] text-[#777] uppercase">
+                          {w.asset} · {w.network}
+                        </p>
+                        <p className="mt-0.5 truncate font-mono text-[12px] text-white">
+                          {w.address}
+                        </p>
+                      </div>
+                      <CopyButton text={w.address} />
+                    </div>
+                  ))}
+                  {result.wallets.length === 0 && (
+                    <div className="flex items-center gap-3 border border-[#262626] bg-black p-3.5 text-[13px] text-[#999]">
+                      <WalletIcon size={16} className="shrink-0 text-[#666]" />
+                      No payment networks are configured yet. The team will
+                      provide payment instructions directly.
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-7 border-t border-[#262626] pt-6">
+                  <p className="mb-4 text-xs tracking-[0.12em] text-[#bdbdbd] uppercase">
+                    03 / Confirm your payment
+                  </p>
+                  <ProofOfPayment leadId={result.id} />
+                </div>
+              </div>
             </div>
           ) : (
             <form action={submit}>
@@ -165,7 +229,7 @@ export function CheckoutForm({ vehicles }: { vehicles: VehicleCard[] }) {
                     checked={type === "INSTALLMENT"}
                     onSelect={() => setType("INSTALLMENT")}
                     title="Vehicle allocation"
-                    text={`Initial reservation deposit of ${formatUSD(deposit)}. Remaining schedule confirmed in your purchase agreement.`}
+                    text={allocationText}
                   />
                   <PlanCard
                     checked={type === "SHAREHOLDER"}
@@ -223,19 +287,49 @@ export function CheckoutForm({ vehicles }: { vehicles: VehicleCard[] }) {
             <div className={summaryRow}>
               <span>Indicative vehicle price</span>
               <strong className="font-medium text-white">
-                {formatUSD(selected.price)}
+                {formatUSD(totalPrice)}
               </strong>
             </div>
+
             <div className={summaryRow}>
               <span>
                 {type === "SHAREHOLDER"
                   ? "Participation enquiry"
-                  : "Initial reservation deposit"}
+                  : plan.type === "onetime"
+                    ? "Full payment due"
+                    : "Initial reservation deposit"}
               </span>
               <strong className="font-medium text-white">
-                {type === "SHAREHOLDER" ? "No payment now" : formatUSD(deposit)}
+                {type === "SHAREHOLDER"
+                  ? "No payment now"
+                  : formatUSD(initialDue)}
               </strong>
             </div>
+
+            {type !== "SHAREHOLDER" && plan.type === "installments" && (
+              <>
+                {plan.installments.map((installment, i) => (
+                  <div className={summaryRow} key={i}>
+                    <span>
+                      Installment {i + 1} · due within {installment.days} days
+                    </span>
+                    <strong className="font-medium text-white">
+                      {formatUSD(installment.amount)}
+                    </strong>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {type !== "SHAREHOLDER" && plan.type === "deposit" && (
+              <div className={summaryRow}>
+                <span>Wire payment · due within {plan.wireDays} days</span>
+                <strong className="font-medium text-white">
+                  {formatUSD(plan.wire)}
+                </strong>
+              </div>
+            )}
+
             <div className={summaryRow}>
               <span>Payment method</span>
               <strong className="font-medium text-white">

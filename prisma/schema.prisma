@@ -41,6 +41,7 @@ model Wallet {
   address   String
   asset     String
   updatedAt DateTime @updatedAt
+  iconUrl   String?
 }
 
 model Lead {

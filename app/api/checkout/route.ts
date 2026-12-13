@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
     const wallets = await prisma.wallet
       .findMany({
         orderBy: { network: "asc" },
-        select: { network: true, address: true, asset: true },
+        select: { network: true, address: true, asset: true, iconUrl: true },
       })
       .catch(() => []);
     return NextResponse.json({ id: lead.id, wallets }, { status: 201 });
