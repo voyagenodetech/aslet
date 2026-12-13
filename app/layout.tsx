@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Suspense } from "react";
 import Link from "next/link";
-import { SiteHeader } from "@/components/site-header";
+// import { SiteHeader } from "@/components/site-header";
 import { VisitTracker } from "@/components/visit-tracker";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 import "./globals.css";
@@ -23,13 +23,13 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <VisitTracker />
           </Suspense>
-          <SiteHeader />
+          {/* <SiteHeader /> */}
           {children}
           <footer className="site-footer">
             <Link className="wordmark" href="/">
               TESLA<span>®</span>
             </Link>
-            <p>© 2026 TESLA. Designed for the road ahead.</p>
+            <p>2026 TESLA. Designed for the road ahead.</p>
             <div>
               <a href="mailto:concierge@example.com">Contact</a>
               <Link href="/privacy">Privacy</Link>
