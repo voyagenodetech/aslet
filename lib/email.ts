@@ -39,7 +39,7 @@ export async function sendWelcomeEmail(to: string, name: string) {
   return resend.emails.send({
     from: FROM,
     to,
-    subject: "Welcome to Aslet",
+    subject: "Welcome to Telsa",
     html,
   });
 }
